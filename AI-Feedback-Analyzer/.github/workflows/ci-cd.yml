@@ -1,5 +1,6 @@
 name: CI and deployment
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
