@@ -41,9 +41,9 @@ From backend: `npm test`, `npm audit --audit-level=high`. Tests use an injected 
 4. Set Vercel Git auto deployments off (for example set `git.deploymentEnabled` to false in vercel.json; see your project Git settings); create Vercel deploy hook for main. Set GitHub production environment or repo Actions secrets `RENDER_DEPLOY_HOOK` and `VERCEL_DEPLOY_HOOK`. Workflow deploy job only triggers both hooks after checks pass on main. Verify auto deploys are disabled and hook deployments work. Initial platform setup/deployments are manual, and hooks trigger deployment asynchronously; verify the platform deployment logs separately.
 5. Update live URLs below with actual values. Verify registration, CRUD, filters, AI analysis, Redis cache and health endpoint on deployed application. Submit only repository URL; grant instructor access.
 
-Frontend live URL: **TODO – your Vercel URL**
+Frontend live URL: https://ai-feedback-analyzer-frontend-theta.vercel.app
 
-Backend live URL: **TODO – your Render URL**
+Backend live URL: https://ai-feedback-analyzer-9mzy.onrender.com
 
 ## Security and limitations
 JWT expires after two hours, password hashed with bcrypt, owner-scoped private routes, request validation, rate limiting for auth and AI, CORS and Helmet. Use synthetic records only; Gemini receives feedback content for analysis. List/dashboard counts cover latest 500 matching records; summary covers latest 50. AI may be inaccurate; review output. This source package is not already deployed. Install dependencies, run tests and configure real credentials before submission.
