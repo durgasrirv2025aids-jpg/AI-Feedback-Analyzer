@@ -1,0 +1,52 @@
+name: CI and deployment
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend dependencies
+        working-directory: backend
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Backend tests
+        working-directory: backend
+        run: npm test
+      - name: Backend dependency audit
+        working-directory: backend
+        run: npm audit --audit-level=high
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Frontend dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Frontend build
+        working-directory: frontend
+        run: npm run build
+      - name: Backend Docker build
+        run: docker build -t feedback-backend ./backend
+  deploy:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger Render and Vercel
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ] || [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo 'Deployment hooks not configured; skipping deployment.'
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$RENDER_DEPLOY_HOOK"
+          curl --fail --silent --show-error --output /dev/null -X POST "$VERCEL_DEPLOY_HOOK"

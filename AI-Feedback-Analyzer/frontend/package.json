@@ -1,0 +1,1 @@
+{"name":"ai-feedback-frontend","version":"1.0.0","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview"},"dependencies":{"react":"^19.1.1","react-dom":"^19.1.1"},"devDependencies":{"vite":"^7.1.7"}}
