@@ -1,44 +1,59 @@
+
 name: CI and deployment
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
   pull_request:
+
 permissions:
   contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - name: Backend dependencies
-        working-directory: backend
+        working-directory: AI-Feedback-Analyzer/backend
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
       - name: Backend tests
-        working-directory: backend
+        working-directory: AI-Feedback-Analyzer/backend
         run: npm test
+
       - name: Backend dependency audit
-        working-directory: backend
+        working-directory: AI-Feedback-Analyzer/backend
         run: npm audit --audit-level=high
+
       - name: Frontend dependencies
-        working-directory: frontend
+        working-directory: AI-Feedback-Analyzer/frontend
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
       - name: Frontend dependency audit
-        working-directory: frontend
+        working-directory: AI-Feedback-Analyzer/frontend
         run: npm audit --audit-level=high
+
       - name: Frontend build
-        working-directory: frontend
+        working-directory: AI-Feedback-Analyzer/frontend
         run: npm run build
+
       - name: Backend Docker build
-        run: docker build -t feedback-backend ./backend
+        run: docker build -t feedback-backend ./AI-Feedback-Analyzer/backend
+
   deploy:
     needs: checks
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+
     steps:
       - name: Trigger Render and Vercel
         env:
